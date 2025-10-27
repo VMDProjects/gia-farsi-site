@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>ارزیابی هوش عمومی</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      direction: rtl;
+      text-align: right;
+      background: #0d1117;
+      color: #f3f4f6;
+      line-height: 1.6;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+    h1, h2, h3 {
+      color: #e5e7eb;
+      margin-top: 0;
+    }
+    button {
+      margin: 0.25rem;
+      padding: 0.5rem 1rem;
+      border: 1px solid #374151;
+      border-radius: 6px;
+      background: #1f2937;
+      color: #f3f4f6;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    button:hover {
+      background: #374151;
+    }
+    .hidden {
+      display: none;
+    }
+    /* Dark card style for questions and introductions */
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+    }
+    /* Layout for list of letters */
+    .letters-container {
+      display: flex;
+      flex-direction: row;
+      justify-content: center;
+      margin: 1rem 0;
+    }
+    .column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 0 0.5rem;
+      font-size: 2rem;
+    }
+    .letter-box {
+      display: inline-block;
+      width: 40px;
+      height: 40px;
+      line-height: 40px;
+      text-align: center;
+      border: 1px solid #475569;
+      margin: 4px;
+      font-weight: bold;
+      background: #0f172a;
+      color: #f3f4f6;
+    }
+    /* Custom checkbox styling */
+    input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border: 2px solid #475569;
+      border-radius: 4px;
+      background: #0f172a;
+      cursor: pointer;
+      position: relative;
+      margin-left: 0.5rem;
+    }
+    input[type="checkbox"]:checked {
+      background-color: #2563eb;
+      border-color: #2563eb;
+    }
+    input[type="checkbox"]:checked::after {
+      content: '\2713'; /* checkmark */
+      font-size: 16px;
+      color: #fff;
+      position: absolute;
+      top: 1px;
+      right: 3px;
+    }
+    /* Style for each test label row */
+    #test-selector label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.5rem 1rem;
+      margin-bottom: 0.5rem;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 1rem;
+      color: #e2e8f0;
+      /* Arrange children in reverse order for RTL */
+      flex-direction: row-reverse;
+    }
+    #test-selector label span.test-name {
+      flex-grow: 1;
+      margin: 0 0.5rem;
+    }
+    #test-selector label span.arrows {
+      display: flex;
+      gap: 0.5rem;
+      font-size: 1rem;
+      color: #64748b;
+    }
+    #test-selector label:hover {
+      background: #1e293b;
+    }
+    /* Buttons container */
+    .button-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1rem;
+    }
+    /* Progress bar */
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .nav-bar button.back {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: 0.5rem;
+      background: #1f2937;
+      border: 1px solid #374151;
+      border-radius: 6px;
+      font-size: 1.2rem;
+    }
+    #progress-container {
+      flex-grow: 1;
+      height: 6px;
+      background: #334155;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    #progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #2563eb;
+      transition: width 0.3s ease;
+    }
+
+    /* Clock timer styling */
+    .clock {
+      position: relative;
+      width: 60px;
+      height: 60px;
+      border: 4px solid #2563eb;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1rem;
+    }
+    .clock .hand {
+      position: absolute;
+      width: 2px;
+      height: 26px;
+      background: #2563eb;
+      top: 8px;
+      left: 50%;
+      transform-origin: bottom center;
+      transform: rotate(0deg);
+    }
+    .clock .time-text {
+      position: relative;
+      z-index: 1;
+      font-size: 1rem;
+      color: #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="test-selector">
+    <h2>آزمون‌هایی را که می‌خواهید انجام دهید انتخاب کنید</h2>
+    <div class="test-list">
+      <label>
+        <input type="checkbox" id="chk-reasoning" checked>
+        <span class="test-name">استدلال</span>
+        <span class="arrows"><span class="arrow-up">▲</span><span class="arrow-down">▼</span></span>
+      </label>
+      <label>
+        <input type="checkbox" id="chk-perceptual" checked>
+        <span class="test-name">سرعت ادراک</span>
+        <span class="arrows"><span class="arrow-up">▲</span><span class="arrow-down">▼</span></span>
+      </label>
+      <label>
+        <input type="checkbox" id="chk-numbers" checked>
+        <span class="test-name">سرعت و دقت اعداد</span>
+        <span class="arrows"><span class="arrow-up">▲</span><span class="arrow-down">▼</span></span>
+      </label>
+      <label>
+        <input type="checkbox" id="chk-words" checked>
+        <span class="test-name">معنی کلمات</span>
+        <span class="arrows"><span class="arrow-up">▲</span><span class="arrow-down">▼</span></span>
+      </label>
+      <label>
+        <input type="checkbox" id="chk-spatial" checked>
+        <span class="test-name">تصور فضایی</span>
+        <span class="arrows"><span class="arrow-up">▲</span><span class="arrow-down">▼</span></span>
+      </label>
+    </div>
+    <div class="button-row">
+      <label>
+        <input type="checkbox" id="select-all">
+        <span class="test-name">انتخاب همه</span>
+      </label>
+      <button id="btn-start">شروع آزمون‌ها</button>
+    </div>
+    <div style="text-align:center; margin-top:1rem;">
+      <button id="btn-history">مشاهده تاریخچه نتایج</button>
+    </div>
+  </div>
+  <div class="container hidden" id="test-container"></div>
+  <script>
+    // Utility functions
+    function randomChoice(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    /**
+     * Definition of the tests and generation logic.
+     * The Persian text has been translated manually to maintain natural phrasing.
+     */
+    const testDefinitions = {
+      reasoning: {
+        name: 'استدلال',
+        intro: 'در این آزمون، یک جملهٔ مقایسه‌ای بین دو نام به شما ارائه می‌شود و سپس سؤال می‌پرسد کدام نام ویژگی ذکر شده را دارد.',
+        questionLabel: '', // will be generated dynamically
+        // List of English names used in the statements
+        names: [
+          'James','Mary','Michael','Patricia','Robert','Jennifer','John','Linda','David','Elizabeth','William','Barbara','Richard','Susan','Joseph','Jessica','Thomas','Karen','Christopher','Sarah','Charles','Lisa','Daniel','Nancy','Matthew','Sandra','Anthony','Betty','Mark','Ashley','Donald','Emily','Steven','Kimberly','Andrew','Margaret','Paul','Donna','Joshua','Michelle','Kenneth','Carol','Kevin','Amanda','Brian','Melissa','Timothy','Deborah','Ronald','Stephanie','George','Rebecca','Jason','Sharon','Edward','Laura','Jeffrey','Cynthia','Ryan','Dorothy','Jacob','Amy','Nicholas','Kathleen','Gary','Angela','Eric','Shirley','Jonathan','Emma','Stephen','Brenda','Larry','Pamela','Justin','Nicole','Scott','Anna','Brandon','Samantha','Benjamin','Katherine','Samuel','Christine','Gregory','Debra','Alexander','Rachel','Patrick','Carolyn','Frank','Janet','Raymond','Maria','Jack','Olivia','Dennis','Heather','Jerry','Helen'
+        ],
+        // A limited set of comparative adjectives with Persian translations
+        comparisons: [
+          { key: 'stronger', fa: 'قوی‌تر', oppositeFa: 'ضعیف‌تر' },
+          { key: 'smarter', fa: 'باهوش‌تر', oppositeFa: 'نادان‌تر' },
+          { key: 'taller', fa: 'بلندتر', oppositeFa: 'کوتاه‌تر' },
+          { key: 'braver', fa: 'شجاع‌تر', oppositeFa: 'ترسوتر' },
+          { key: 'kinder', fa: 'مهربان‌تر', oppositeFa: 'بی‌رحم‌تر' },
+          { key: 'funnier', fa: 'بامزه‌تر', oppositeFa: 'جدی‌تر' },
+          { key: 'friendlier', fa: 'دوستانه‌تر', oppositeFa: 'خصمانه‌تر' },
+          { key: 'generous', fa: 'سخاوتمندتر', oppositeFa: 'خودخواه‌تر' },
+          { key: 'confident', fa: 'بااعتمادبه‌نفس‌تر', oppositeFa: 'نامطمئن‌تر' },
+          { key: 'calm', fa: 'آرام‌تر', oppositeFa: 'نگران‌تر' }
+        ],
+        generateQuestion() {
+          // decide between simple or complex form
+          const complex = Math.random() < 0.6; // 60% chance to use complex reasoning
+          // choose a comparative
+          const comp = randomChoice(this.comparisons);
+          if (!complex) {
+            // simple two-name comparison (positive or negative)
+            let nameA = randomChoice(this.names);
+            let nameB;
+            do {
+              nameB = randomChoice(this.names);
+            } while (nameA === nameB);
+            // randomly decide whether to use positive or opposite form
+            const useOpposite = Math.random() < 0.5;
+            let statementFa;
+            let correctAnswer;
+            let questionFa;
+            if (!useOpposite) {
+              // positive form: A is more adj than B
+              statementFa = `${nameA} ${comp.fa} از ${nameB} است.`;
+              questionFa = `چه کسی ${comp.fa} است؟`;
+              correctAnswer = nameA;
+            } else {
+              // opposite form: A is less (opposite) than B (so B is more adj)
+              statementFa = `${nameA} ${comp.oppositeFa} از ${nameB} است.`;
+              // Ask who is more adj (fa)
+              questionFa = `چه کسی ${comp.fa} است؟`;
+              correctAnswer = nameB;
+            }
+            const options = shuffle([nameA, nameB]);
+            return { statementFa, questionFa, options, correctAnswer };
+          } else {
+            // complex three-name reasoning with two statements
+            // choose three distinct names
+            let A = randomChoice(this.names);
+            let B;
+            let C;
+            do {
+              B = randomChoice(this.names);
+            } while (B === A);
+            do {
+              C = randomChoice(this.names);
+            } while (C === A || C === B);
+            // decide pattern: positive-positive or negative-positive
+            const negativeFirst = Math.random() < 0.5;
+            let statementFa;
+            let correctAnswer;
+            if (!negativeFirst) {
+              // A > B and B > C
+              statementFa = `${A} ${comp.fa} از ${B} است و ${B} ${comp.fa} از ${C} است.`;
+              correctAnswer = A;
+            } else {
+              // A is not more than B (so B > A) and B > C
+              statementFa = `${A} ${comp.fa} از ${B} نیست و ${B} ${comp.fa} از ${C} است.`;
+              // In this case B is more adj than both
+              correctAnswer = B;
+            }
+            const questionFa = `چه کسی ${comp.fa} است؟`;
+            const options = shuffle([A, B, C]);
+            return { statementFa, questionFa, options, correctAnswer };
+          }
+        }
+      },
+      perceptual: {
+        name: 'سرعت ادراک',
+        intro: 'در این آزمون، چهار ستون از حروف به شما نمایش داده می‌شود. وظیفهٔ شما این است که مشخص کنید چند ستون، حروف یکسان دارند.',
+        questionLabel: 'چند ستون حرف یکسان دارند؟',
+        generateQuestion() {
+          const letters = Array.from({ length: 26 }, (_, i) => String.fromCharCode(65 + i));
+          const numColumns = 4;
+          const numSame = Math.floor(Math.random() * (numColumns + 1)); // 0-4
+          // pick letters that are the same
+          const sameLetters = [];
+          for (let i = 0; i < numSame; i++) {
+            const letter = randomChoice(letters);
+            sameLetters.push([letter.toLowerCase(), letter]);
+          }
+          // fill the rest with different letters
+          const columns = [...sameLetters];
+          for (let i = numSame; i < numColumns; i++) {
+            let letter1 = randomChoice(letters);
+            let letter2;
+            do {
+              letter2 = randomChoice(letters);
+            } while (letter2 === letter1);
+            columns.push([letter1.toLowerCase(), letter2]);
+          }
+          return { columns: shuffle(columns), answer: numSame };
+        }
+      },
+      numbers: {
+        name: 'سرعت و دقت اعداد',
+        intro: 'در این آزمون، سه عدد به شما نمایش داده می‌شود. وظیفهٔ شما این است که مشخص کنید کدام عدد بیشترین فاصله را از میانه دارد.',
+        questionLabel: 'کدام عدد بیشترین فاصله را از میانه دارد؟',
+        generateQuestion() {
+          const middle = 10 + Math.floor(Math.random() * 21); // 10-30
+          const lower = 1 + Math.floor(Math.random() * (middle - 2));
+          const diff = middle - lower;
+          const shake = 1 + Math.floor(Math.random() * (diff - 1));
+          const isHigherFurther = Math.random() < 0.5;
+          const higher = isHigherFurther ? middle + diff + shake : middle + diff - shake;
+          const numbers = shuffle([lower, middle, higher]);
+          const answer = isHigherFurther ? higher : lower;
+          return { numbers, answer };
+        }
+      },
+      words: {
+        name: 'معنی کلمات',
+        intro: 'در این آزمون، سه کلمه به شما نمایش داده می‌شود. دو کلمه در یک دسته‌بندی قرار دارند و یکی از آن‌ها متفاوت است. وظیفهٔ شما این است که کلمهٔ متفاوت را پیدا کنید.',
+        questionLabel: 'کدام کلمه متفاوت است؟',
+        // Persian categories: each inner array contains synonyms or related words.
+        categories: [
+          ['چکش','پیچ‌گوشتی','آچار','انبردست','اره'],
+          ['زیبا','خوشگل','دلنشین','نیکو','قشنگ'],
+          ['پزشک','پرستار','جراح','پزشکیار','داروساز'],
+          ['ببر','شیر','یوزپلنگ','پلنگ','پلنگ برفی'],
+          ['پیانو','ویولن','ویلنسل','گیتار','هارپ'],
+          ['هدایت','راهنمایی','راهبری','رهبری','راهنما'],
+          ['بیابان','کویر','بی‌آب','خشک','بی‌حاصل'],
+          ['درخشان','تابان','روشن','نورانی','براق'],
+          ['رایانه','لپ‌تاپ','تلفن‌همراه','تبلت','رایانک'],
+          ['اجرا','عمل','انجام','پرفورمنس','نمایش'],
+          ['صمیمی','دوستانه','مهربان','برادرانه','خوشرو'],
+          ['معمار','مهندس','سازنده','طراح','نقشه‌کش'],
+          ['طوفانی','آشفته','ناهنجار','متلاطم','موج‌دار'],
+          ['بحث','گفتگو','مناظره','گفت‌وگو','جدل'],
+          ['آرام','بی‌صدا','ساکت','خاموش','خلوت'],
+          ['صفحه‌کلید','موشواره','مانیتور','پرینتر','اسکنر'],
+          ['مزاحم','آزاردهنده','مخل','اذیت‌کننده','ناراحت‌کننده'],
+          ['درخشان','نابغه','باهوش','تیزهوش','ذهنی'],
+          ['دوچرخه','اسکوتر','اسکیت‌برد','اسکیت','سگ‌وی'],
+          ['تحمل','پایداری','تاب‌آوری','مقاومت','ایستادگی'],
+          ['مرموز','رمزآلود','پنهان','معماگونه','ابهام‌آمیز'],
+          ['کت','کت‌وشلوار','پالتو','جلیقه','بارانی'],
+          ['جیغ','فریاد','داد','غرش','نعره'],
+          ['باستانی','تاریخی','قدیمی','عتیقه','کهن'],
+          ['کوهنوردی','کمپینگ','ماهیگیری','دوچرخه‌سواری','صعود'],
+          ['گرم','نرم','راحت','دنج','دلپذیر'],
+          ['رشد','شکوفایی','پیشرفت','ترقی','شادی'],
+          ['کند','کسل','خسته','یکنواخت','بی‌هیجان'],
+          ['دفترچه','یادداشت','پد','برنامه‌ریز','دفتر خاطرات'],
+          ['پر انرژی','فعال','پرتکاپو','سرزنده','پویا'],
+          ['جنگل','دشت','جنگل بارانی','بوته‌زار','جنگلی'],
+          ['براق','صیقلی','شیک','صاف','آراسته'],
+          ['سیستم','شبکه','چارچوب','ساختار','مدل'],
+          ['پرزرق‌وبرق','لوکس','مجلل','تشریفاتی','ثروتمند'],
+          ['کنفرانس','سمینار','کارگاه','سمپوزیوم','اجلاس'],
+          ['طرح','نقاشی','اسکچ','طراحی','تصویرسازی'],
+          ['کنجکاو','جستجوگر','علاقه‌مند','سؤال‌کننده','آگاه'],
+          ['پالت','بوم','سه‌پایه','قلم‌مو','رنگدانه'],
+          ['سرعت','تعجیل','افزایش','شتاب','سریع'],
+          ['ظریف','شکننده','حساس','لطیف','آسیب‌پذیر'],
+          ['محاسبه','اندازه‌گیری','سنجدن','برآورد','حساب'],
+          ['بالش','پتو','روانداز','ملحفه','لحاف'],
+          ['الهام‌بخش','تشویق‌کننده','انگیزه‌دهنده','تحریک‌کننده','تحت تأثیر'],
+          ['فرش','قالی','موکت','زیرانداز','تابلوفرش'],
+          ['تحلیل','بررسی','کندوکاو','ارزیابی','پژوهش'],
+          ['مجرم','خلافکار','متهم','قانون‌شکن','بزهکار'],
+          ['مانع','سد','مشکل','چالش','مزاحم'],
+          ['موزه','نگارخانه','نمایشگاه','گالری','مجموعه']
+        ],
+        generateQuestion() {
+          // choose two different categories
+          const [matching, odd] = (() => {
+            const idxs = shuffle(Array.from({ length: this.categories.length }, (_, i) => i));
+            return [this.categories[idxs[0]], this.categories[idxs[1]]];
+          })();
+          // pick two matching words
+          const matchingWords = [];
+          const matchCopy = [...matching];
+          shuffle(matchCopy);
+          matchingWords.push(matchCopy[0]);
+          matchingWords.push(matchCopy[1]);
+          // pick one odd word
+          const oddWord = randomChoice(odd);
+          const words = shuffle([matchingWords[0], matchingWords[1], oddWord]);
+          return { words, answer: oddWord };
+        }
+      },
+      spatial: {
+        name: 'تصور فضایی',
+        intro: 'در این آزمون، دو ستون از حروف به شما نمایش داده می‌شود. هر ستون شامل دو جعبه با حروف انگلیسی است. حروف چرخیده شده یکسان به حساب می‌آیند، اما حروف آینه‌ای متفاوت هستند. وظیفهٔ شما این است که مشخص کنید چند ستون شامل حروف یکسان است.',
+        questionLabel: 'چند ستون حرف یکسان دارند؟',
+        generateQuestion() {
+          const letters = ['F','G','J','L','N','P','Q','R','S','Z'];
+          const letter = randomChoice(letters);
+          const numColumns = 2;
+          // decide how many columns are mismatched due to mirroring
+          const numMismatched = Math.floor(Math.random() * (numColumns + 1));
+          const columns = [];
+          for (let i = 0; i < numColumns; i++) {
+            // by default both boxes have same mirroring
+            const isMirrored = Math.random() < 0.5;
+            const rotation1 = Math.floor(Math.random() * 4) * 90;
+            const rotation2 = Math.floor(Math.random() * 4) * 90;
+            let m1 = isMirrored;
+            let m2 = isMirrored;
+            if (i < numMismatched) {
+              // mismatch: invert mirror for second letter
+              m2 = !m1;
+            }
+            columns.push([
+              { rotation: rotation1, mirrored: m1 },
+              { rotation: rotation2, mirrored: m2 }
+            ]);
+          }
+          return { letter, columns: shuffle(columns), answer: numColumns - numMismatched };
+        }
+      }
+    };
+
+    // State management
+    let selectedTests = [];
+    let currentTestIndex = 0;
+    let currentQuestionIndex = 0;
+    let currentTestKey = '';
+    let results = {};
+    const testContainer = document.getElementById('test-container');
+    const selectorDiv = document.getElementById('test-selector');
+    // We'll store a reference to the progress bar so we can update its width
+    function createNav() {
+      const nav = document.createElement('div');
+      nav.className = 'nav-bar';
+      // Back button
+      const back = document.createElement('button');
+      back.className = 'back';
+      back.textContent = '←';
+      back.onclick = () => {
+        // clear any running timers
+        if (countdownTimer) {
+          clearInterval(countdownTimer);
+          countdownTimer = null;
+        }
+        if (testInterval) {
+          clearInterval(testInterval);
+          testInterval = null;
+        }
+        // return to selector
+        testContainer.classList.add('hidden');
+        selectorDiv.classList.remove('hidden');
+      };
+      nav.appendChild(back);
+      // progress bar container
+      const progressContainer = document.createElement('div');
+      progressContainer.id = 'progress-container';
+      const progressBar = document.createElement('div');
+      progressBar.id = 'progress-bar';
+      progressContainer.appendChild(progressBar);
+      nav.appendChild(progressContainer);
+      return nav;
+    }
+
+    function updateProgress() {
+      const progressBar = document.getElementById('progress-bar');
+      if (!progressBar) return;
+      // When using a fixed test duration, update progress based on elapsed time
+      if (testDuration && testEndTime) {
+        const now = Date.now();
+        const elapsed = testDuration * 1000 - (testEndTime - now);
+        const ratio = Math.min(Math.max(elapsed / (testDuration * 1000), 0), 1);
+        progressBar.style.width = (ratio * 100) + '%';
+      } else {
+        // fallback: use question index if duration is not set
+        const totalQuestions = 5;
+        const progress = currentQuestionIndex / totalQuestions;
+        progressBar.style.width = (progress * 100) + '%';
+      }
+    }
+
+    /**
+     * Starts the 3‑minute timer for a test. Updates the progress bar each second
+     * and automatically ends the test when time expires.
+     */
+    function startTestTimer() {
+      // clear any previous test interval
+      if (testInterval) {
+        clearInterval(testInterval);
+        testInterval = null;
+      }
+      testEndTime = Date.now() + testDuration * 1000;
+      // Immediately update progress bar
+      updateProgress();
+      testInterval = setInterval(() => {
+        const now = Date.now();
+        // update progress bar
+        updateProgress();
+        // check if time is up
+        if (now >= testEndTime) {
+          clearInterval(testInterval);
+          testInterval = null;
+          // stop any running countdown for current question
+          if (countdownTimer) {
+            clearInterval(countdownTimer);
+            countdownTimer = null;
+          }
+          // move to next test or finish
+          currentTestIndex++;
+          if (currentTestIndex < selectedTests.length) {
+            showIntro();
+          } else {
+            showResults();
+          }
+        }
+      }, 1000);
+    }
+
+    function startTests() {
+      // Determine selected tests from checkboxes
+      selectedTests = [];
+      if (document.getElementById('chk-reasoning').checked) selectedTests.push('reasoning');
+      if (document.getElementById('chk-perceptual').checked) selectedTests.push('perceptual');
+      if (document.getElementById('chk-numbers').checked) selectedTests.push('numbers');
+      if (document.getElementById('chk-words').checked) selectedTests.push('words');
+      if (document.getElementById('chk-spatial').checked) selectedTests.push('spatial');
+      if (selectedTests.length === 0) {
+        alert('لطفاً حداقل یک آزمون انتخاب کنید.');
+        return;
+      }
+      currentTestIndex = 0;
+      results = {};
+      selectorDiv.classList.add('hidden');
+      testContainer.classList.remove('hidden');
+      showIntro();
+    }
+
+    function showIntro() {
+      currentQuestionIndex = 0;
+      currentTestKey = selectedTests[currentTestIndex];
+      const testDef = testDefinitions[currentTestKey];
+      // initialize result counts
+      results[currentTestKey] = { correct: 0, incorrect: 0 };
+      // Clear the container and render navigation bar
+      testContainer.innerHTML = '';
+      const nav = createNav();
+      testContainer.appendChild(nav);
+      // Start the test-level timer (3 minutes) and update progress bar
+      startTestTimer();
+      // Create and append intro card
+      const card = document.createElement('div');
+      card.className = 'card';
+      const title = document.createElement('h3');
+      title.textContent = testDef.name;
+      const intro = document.createElement('p');
+      intro.textContent = testDef.intro;
+      const button = document.createElement('button');
+      button.textContent = 'نمایش سؤال';
+      button.onclick = () => showQuestion();
+      card.appendChild(title);
+      card.appendChild(intro);
+      card.appendChild(button);
+      testContainer.appendChild(card);
+    }
+
+    // Universal time limit for each question (seconds)
+    const timeLimit = 5;
+
+    // Duration of each test (in seconds). Users can answer unlimited questions within this time.
+    const testDuration = 3 * 60; // 3 minutes
+
+    // Track end time of the current test and interval for updating the progress bar
+    let testEndTime = 0;
+    let testInterval = null;
+
+    let countdownTimer = null;
+    let countdownRemaining = 0;
+
+    /**
+     * Starts a countdown timer for the current question. When time runs out, it
+     * automatically records the question as incorrect and moves to the next.
+     * A small countdown display is updated each second.
+     */
+    function createClock() {
+      // Creates a DOM element representing a clock timer
+      const clock = document.createElement('div');
+      clock.className = 'clock';
+      const hand = document.createElement('div');
+      hand.className = 'hand';
+      const text = document.createElement('span');
+      text.className = 'time-text';
+      text.textContent = timeLimit;
+      clock.appendChild(hand);
+      clock.appendChild(text);
+      return clock;
+    }
+
+    function startCountdown(clockEl) {
+      // stop any existing timer
+      if (countdownTimer) {
+        clearInterval(countdownTimer);
+      }
+      // set initial remaining seconds
+      let remaining = timeLimit;
+      const hand = clockEl.querySelector('.hand');
+      const text = clockEl.querySelector('.time-text');
+      text.textContent = remaining;
+      // reset hand rotation
+      hand.style.transform = 'rotate(0deg)';
+      countdownTimer = setInterval(() => {
+        remaining--;
+        if (remaining >= 0) {
+          text.textContent = remaining;
+          // compute elapsed time and update hand rotation
+          const elapsed = timeLimit - remaining;
+          const angle = -(elapsed / timeLimit) * 360;
+          hand.style.transform = `rotate(${angle}deg)`;
+        }
+        if (remaining <= 0) {
+          clearInterval(countdownTimer);
+          // trigger timeout handling
+          handleAnswer('__TIMEOUT__');
+        }
+      }, 1000);
+    }
+
+    /**
+     * Renders a reasoning question. First shows the statement alone for a
+     * brief moment, then reveals the actual question and options while
+     * starting the countdown timer.
+     */
+    function renderReasoningQuestion(card, q) {
+      // clear card content
+      card.innerHTML = '';
+      // Show the comparative statement first
+      const statementEl = document.createElement('p');
+      statementEl.textContent = q.statementFa;
+      card.appendChild(statementEl);
+      // After delay, display the question, options and start the clock
+      setTimeout(() => {
+        // create and append the clock timer
+        const clockEl = createClock();
+        card.appendChild(clockEl);
+        // question text
+        const questionEl = document.createElement('p');
+        questionEl.textContent = q.questionFa;
+        card.appendChild(questionEl);
+        // answer options
+        const answersDiv = document.createElement('div');
+        q.options.forEach(name => {
+          const btn = document.createElement('button');
+          btn.textContent = name;
+          btn.onclick = () => handleAnswer(name);
+          answersDiv.appendChild(btn);
+        });
+        card.appendChild(answersDiv);
+        // assign current correct answer and start the countdown using the new clock element
+        currentCorrectAnswer = q.correctAnswer;
+        startCountdown(clockEl);
+      }, 3000);
+    }
+
+    /**
+     * Shows a new question card depending on the current test. It also handles
+     * creation of the timer display and starting the countdown where
+     * appropriate. For non-reasoning tests the timer starts immediately.
+     */
+    function showQuestion() {
+      const testDef = testDefinitions[currentTestKey];
+      const question = testDef.generateQuestion();
+      // Clear the container and render navigation bar with progress
+      testContainer.innerHTML = '';
+      const nav = createNav();
+      testContainer.appendChild(nav);
+      updateProgress();
+      // Create the card for the question
+      const card = document.createElement('div');
+      card.className = 'card';
+      // Create a clock timer element for all tests except reasoning (reasoning handles clock later)
+      let clockEl = null;
+      if (currentTestKey !== 'reasoning') {
+        clockEl = createClock();
+        card.appendChild(clockEl);
+      }
+      if (currentTestKey === 'reasoning') {
+        // Show reasoning question with delay
+        renderReasoningQuestion(card, question);
+      } else if (currentTestKey === 'perceptual') {
+        const qEl = document.createElement('p');
+        qEl.textContent = testDef.questionLabel;
+        card.appendChild(qEl);
+        const lettersDiv = document.createElement('div');
+        lettersDiv.className = 'letters-container';
+        question.columns.forEach(col => {
+          const colDiv = document.createElement('div');
+          colDiv.className = 'column';
+          col.forEach(([lowercase, uppercase]) => {
+            const box = document.createElement('div');
+            box.className = 'letter-box';
+            box.textContent = lowercase;
+            colDiv.appendChild(box);
+            const box2 = document.createElement('div');
+            box2.className = 'letter-box';
+            box2.textContent = uppercase;
+            colDiv.appendChild(box2);
+          });
+          lettersDiv.appendChild(colDiv);
+        });
+        card.appendChild(lettersDiv);
+        const answersDiv = document.createElement('div');
+        for (let i = 0; i <= question.columns.length; i++) {
+          const btn = document.createElement('button');
+          btn.textContent = i;
+          btn.onclick = () => handleAnswer(i);
+          answersDiv.appendChild(btn);
+        }
+        card.appendChild(answersDiv);
+        currentCorrectAnswer = question.answer;
+      } else if (currentTestKey === 'numbers') {
+        const qEl = document.createElement('p');
+        qEl.textContent = testDef.questionLabel;
+        card.appendChild(qEl);
+        const answersDiv = document.createElement('div');
+        question.numbers.forEach(num => {
+          const btn = document.createElement('button');
+          btn.textContent = num;
+          btn.onclick = () => handleAnswer(num);
+          answersDiv.appendChild(btn);
+        });
+        card.appendChild(answersDiv);
+        currentCorrectAnswer = question.answer;
+      } else if (currentTestKey === 'words') {
+        const qEl = document.createElement('p');
+        qEl.textContent = testDef.questionLabel;
+        card.appendChild(qEl);
+        const answersDiv = document.createElement('div');
+        question.words.forEach(w => {
+          const btn = document.createElement('button');
+          btn.textContent = w;
+          btn.onclick = () => handleAnswer(w);
+          answersDiv.appendChild(btn);
+        });
+        card.appendChild(answersDiv);
+        currentCorrectAnswer = question.answer;
+      } else if (currentTestKey === 'spatial') {
+        const qEl = document.createElement('p');
+        qEl.textContent = testDef.questionLabel;
+        card.appendChild(qEl);
+        const descEl = document.createElement('p');
+        descEl.textContent = 'حروف چرخیده یکسان محسوب می‌شوند، ولی حروف آینه‌ای متفاوت هستند.';
+        card.appendChild(descEl);
+        const lettersDiv = document.createElement('div');
+        lettersDiv.className = 'letters-container';
+        question.columns.forEach(col => {
+          const colDiv = document.createElement('div');
+          colDiv.className = 'column';
+          col.forEach(({ rotation, mirrored }) => {
+            const box = document.createElement('div');
+            box.className = 'letter-box';
+            box.style.transform = `rotate(${rotation}deg) scaleX(${mirrored ? -1 : 1})`;
+            box.textContent = question.letter;
+            colDiv.appendChild(box);
+          });
+          lettersDiv.appendChild(colDiv);
+        });
+        card.appendChild(lettersDiv);
+        const answersDiv = document.createElement('div');
+        for (let i = 0; i <= question.columns.length; i++) {
+          const btn = document.createElement('button');
+          btn.textContent = i;
+          btn.onclick = () => handleAnswer(i);
+          answersDiv.appendChild(btn);
+        }
+        card.appendChild(answersDiv);
+        currentCorrectAnswer = question.answer;
+      }
+      testContainer.appendChild(card);
+      // Start the countdown for non-reasoning tests after the card has been added to the DOM.
+      if (currentTestKey !== 'reasoning') {
+        if (clockEl) startCountdown(clockEl);
+      }
+    }
+
+    let currentCorrectAnswer;
+    function handleAnswer(answer) {
+      // stop countdown timer to prevent overlap with next question
+      if (countdownTimer) {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+      }
+      const key = currentTestKey;
+      const res = results[key];
+      if (answer == currentCorrectAnswer) {
+        res.correct++;
+      } else {
+        res.incorrect++;
+      }
+      currentQuestionIndex++;
+      // Update progress bar (time-based) after answering
+      updateProgress();
+      // Determine if time remains in current test
+      if (Date.now() < testEndTime) {
+        showQuestion();
+      } else {
+        // Test duration elapsed; clearing interval will trigger transition in startTestTimer
+        if (testInterval) {
+          clearInterval(testInterval);
+          testInterval = null;
+        }
+        currentTestIndex++;
+        if (currentTestIndex < selectedTests.length) {
+          showIntro();
+        } else {
+          showResults();
+        }
+      }
+    }
+
+    function showResults() {
+      // Stop any running timers
+      if (countdownTimer) {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+      }
+      if (testInterval) {
+        clearInterval(testInterval);
+        testInterval = null;
+      }
+      // Save current attempt results to history in localStorage
+      const history = JSON.parse(localStorage.getItem('giaResultsHistory') || '[]');
+      selectedTests.forEach(key => {
+        const res = results[key];
+        history.push({
+          testKey: key,
+          correct: res.correct,
+          incorrect: res.incorrect,
+          date: Date.now()
+        });
+      });
+      localStorage.setItem('giaResultsHistory', JSON.stringify(history));
+      // Render the results history
+      renderResults();
+    }
+
+    /**
+     * Renders the results history cards. Shows a message when there is no history.
+     */
+    function renderResults() {
+      testContainer.innerHTML = '';
+      const history = JSON.parse(localStorage.getItem('giaResultsHistory') || '[]');
+      // Group history by testKey and pick latest entry for each
+      const latestByTest = {};
+      history.forEach(item => {
+        latestByTest[item.testKey] = item;
+      });
+      const keys = Object.keys(latestByTest);
+      if (keys.length === 0) {
+        const noRes = document.createElement('p');
+        noRes.textContent = 'هنوز هیچ نتیجه‌ای ثبت نشده است';
+        testContainer.appendChild(noRes);
+      } else {
+      keys.forEach(key => {
+        const item = latestByTest[key];
+        const testName = testDefinitions[key].name;
+        const correct = item.correct;
+        const incorrect = item.incorrect;
+        const total = correct + incorrect;
+        // Wrapper card
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.style.display = 'flex';
+        card.style.flexDirection = 'column';
+        card.style.gap = '0.5rem';
+        // Header row: title and total count
+        const header = document.createElement('div');
+        header.style.display = 'flex';
+        header.style.justifyContent = 'space-between';
+        header.style.alignItems = 'center';
+        const titleEl = document.createElement('span');
+        titleEl.textContent = testName;
+        titleEl.style.fontWeight = 'bold';
+        titleEl.style.fontSize = '1.1rem';
+        const totalEl = document.createElement('span');
+        totalEl.textContent = total;
+        totalEl.style.fontSize = '1.5rem';
+        totalEl.style.fontWeight = 'bold';
+        totalEl.style.color = '#f3f4f6';
+        header.appendChild(titleEl);
+        header.appendChild(totalEl);
+        card.appendChild(header);
+        // Row for colored boxes and chart
+        const bodyRow = document.createElement('div');
+        bodyRow.style.display = 'flex';
+        bodyRow.style.alignItems = 'center';
+        bodyRow.style.gap = '1rem';
+        // Boxes container
+        const boxes = document.createElement('div');
+        boxes.style.display = 'flex';
+        boxes.style.gap = '0.5rem';
+        // correct box with count
+        const correctBox = document.createElement('div');
+        correctBox.style.background = '#10b981'; // emerald 500
+        correctBox.style.color = '#e2e8f0';
+        correctBox.style.padding = '0.25rem 0.6rem';
+        correctBox.style.borderRadius = '4px';
+        correctBox.style.minWidth = '32px';
+        correctBox.style.textAlign = 'center';
+        correctBox.textContent = correct;
+        boxes.appendChild(correctBox);
+        // incorrect box with count
+        const incorrectBox = document.createElement('div');
+        incorrectBox.style.background = '#ef4444'; // red 500
+        incorrectBox.style.color = '#f3f4f6';
+        incorrectBox.style.padding = '0.25rem 0.6rem';
+        incorrectBox.style.borderRadius = '4px';
+        incorrectBox.style.minWidth = '32px';
+        incorrectBox.style.textAlign = 'center';
+        incorrectBox.textContent = incorrect;
+        boxes.appendChild(incorrectBox);
+        bodyRow.appendChild(boxes);
+        // Chart area
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('width', '200');
+        svg.setAttribute('height', '80');
+        svg.setAttribute('viewBox', '0 0 200 80');
+        svg.style.flexGrow = '1';
+        // Determine heights based on counts. Avoid division by zero.
+        const maxHeight = 60; // maximum height for the largest value
+        let correctHeight = 0;
+        let incorrectHeight = 0;
+        if (total > 0) {
+          correctHeight = (correct / total) * maxHeight;
+          incorrectHeight = (incorrect / total) * maxHeight;
+        }
+        const cy = 80 - correctHeight;
+        const icy = 80 - incorrectHeight;
+        // Green area for correct
+        const correctPoly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+        correctPoly.setAttribute('points', `0,80 200,80 200,${cy}`);
+        correctPoly.setAttribute('fill', 'rgba(16, 185, 129, 0.3)');
+        svg.appendChild(correctPoly);
+        // Red area for incorrect
+        const incorrectPoly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+        incorrectPoly.setAttribute('points', `0,80 200,80 200,${icy}`);
+        incorrectPoly.setAttribute('fill', 'rgba(239, 68, 68, 0.3)');
+        svg.appendChild(incorrectPoly);
+        // Draw thin lines for each area boundary to mimic chart lines
+        const correctLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        correctLine.setAttribute('x1', '0');
+        correctLine.setAttribute('y1', '80');
+        correctLine.setAttribute('x2', '200');
+        correctLine.setAttribute('y2', cy);
+        correctLine.setAttribute('stroke', '#10b981');
+        correctLine.setAttribute('stroke-width', '2');
+        svg.appendChild(correctLine);
+        const incorrectLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        incorrectLine.setAttribute('x1', '0');
+        incorrectLine.setAttribute('y1', '80');
+        incorrectLine.setAttribute('x2', '200');
+        incorrectLine.setAttribute('y2', icy);
+        incorrectLine.setAttribute('stroke', '#ef4444');
+        incorrectLine.setAttribute('stroke-width', '2');
+        svg.appendChild(incorrectLine);
+        bodyRow.appendChild(svg);
+        card.appendChild(bodyRow);
+        testContainer.appendChild(card);
+      });
+      }
+      // Buttons
+      const btnRow = document.createElement('div');
+      btnRow.style.display = 'flex';
+      btnRow.style.gap = '1rem';
+      btnRow.style.marginTop = '1rem';
+      // Clear history button
+      const clearBtn = document.createElement('button');
+      clearBtn.textContent = 'پاک کردن تاریخچه نتایج';
+      clearBtn.style.background = '#dc2626';
+      clearBtn.style.borderColor = '#dc2626';
+      clearBtn.onclick = () => {
+        localStorage.removeItem('giaResultsHistory');
+        renderResults();
+      };
+      btnRow.appendChild(clearBtn);
+      // Retake button
+      const retakeBtn = document.createElement('button');
+      retakeBtn.textContent = 'دوباره آزمون‌ها را انجام دهید';
+      retakeBtn.onclick = () => {
+        // reset state and show selector
+        testContainer.classList.add('hidden');
+        selectorDiv.classList.remove('hidden');
+      };
+      btnRow.appendChild(retakeBtn);
+      testContainer.appendChild(btnRow);
+    }
+
+    // Event handlers for UI controls
+    const selectAllCheckbox = document.getElementById('select-all');
+    if (selectAllCheckbox) {
+      selectAllCheckbox.onchange = function() {
+        const checked = this.checked;
+        document.getElementById('chk-reasoning').checked = checked;
+        document.getElementById('chk-perceptual').checked = checked;
+        document.getElementById('chk-numbers').checked = checked;
+        document.getElementById('chk-words').checked = checked;
+        document.getElementById('chk-spatial').checked = checked;
+      };
+    }
+    const startBtn = document.getElementById('btn-start');
+    if (startBtn) startBtn.onclick = startTests;
+    const historyBtn = document.getElementById('btn-history');
+    if (historyBtn) {
+      historyBtn.onclick = () => {
+        alert('تاریخچه نتایج در این نسخه ذخیره نمی‌شود.');
+      };
+    }
+  </script>
+</body>
+</html>
